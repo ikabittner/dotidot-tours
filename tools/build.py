@@ -45,7 +45,12 @@ document.getElementById('tour').src = id + '/?embed';
 // the same listener goes on the website (docs/embed.md)
 window.addEventListener('message', (e) => {
   if (!e.data || e.data.type !== 'dotidot-tour:height') return;
-  document.querySelectorAll('iframe[data-dotidot-tour]').forEach((f) => { if (f.contentWindow === e.source) f.style.height = e.data.height + 'px'; });
+  document.querySelectorAll('iframe[data-dotidot-tour]').forEach((f) => {
+    if (f.contentWindow !== e.source) return;
+    f.style.height = e.data.height + 'px';
+    const b = e.data.bleed || 0;   // Hoppy hangs out of the grape block: the iframe grows by it on both sides
+    f.style.width = `calc(100% + ${2 * b}px)`; f.style.marginInline = `-${b}px`;
+  });
 });
 </script></body></html>
 """

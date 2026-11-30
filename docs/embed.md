@@ -16,13 +16,17 @@ const { id, title = 'Dotidot product tour' } = Astro.props;
   style="display:block;width:100%;border:0;height:900px"></iframe>
 
 <script is:inline>
-  // tour posílá svou výšku (mění se s šířkou a na telefonu s kartou pod oknem)
+  // tour posílá svou výšku (mění se s šířkou a na telefonu s kartou pod oknem) a přesah Hoppyho (bleed)
   if (!window.__dotidotTourListener) {
     window.__dotidotTourListener = true;
     window.addEventListener('message', (e) => {
       if (!e.data || e.data.type !== 'dotidot-tour:height') return;
       document.querySelectorAll('iframe[data-dotidot-tour]').forEach((f) => {
-        if (f.contentWindow === e.source) f.style.height = e.data.height + 'px';
+        if (f.contentWindow !== e.source) return;
+        f.style.height = e.data.height + 'px';
+        // Hoppy přesahuje přes okraj fialového bloku: iframe se o přesah rozšíří do obou stran
+        const b = e.data.bleed || 0;
+        f.style.width = `calc(100% + ${2 * b}px)`; f.style.marginInline = `-${b}px`;
       });
     });
   }
@@ -38,8 +42,29 @@ Poznámky:
 - Tour stahuje scény až při výběru cesty, celkem jednotky MB (fonty jsou vložené v CSS). `loading="lazy"` odloží načtení, dokud není iframe blízko obrazovky.
 - Šířka bloku je max. 1320 px, uvnitř se okno appky škáluje. Pod 760 px se karta přesune pod okno.
 - Na stránce může být víc tour najednou, listener je jeden.
+- **Hoppy přes okraj bloku** (30. 11. 2026): Hoppy sedí na levém dolním rohu okna appky a kus z něj přesahuje přes fialový blok na web. Iframe nemůže kreslit mimo sebe, proto tour s `?embed` má průhledné pozadí a po stranách průhledný okraj široký jako přesah Hoppyho (`bleed` ve zprávě o výšce, asi 31 px na desktopu, 14 px na telefonu). Listener iframe o něj rozšíří do obou stran, takže fialový blok zůstane přesně v řádku s obsahem webu. Všechno ostatní (stíny okna a karty) končí na okraji bloku jako dřív.
+  - Sekce webu potřebuje po stranách aspoň tolik místa, jinak vznikne vodorovný posuvník (`overflow-x: clip` na `html` ho vyřeší, Hoppy se pak ořízne až okrajem obrazovky).
+  - Průhlednost iframe funguje jen při stejném `color-scheme` jako web (tour má `light`).
+  - Starý listener bez `bleed` tour nerozbije: blok bude jen o přesah užší a Hoppy zůstane celý.
 
-## Měření (zatím není v kódu)
+## Události z tour
+
+Rám posílá rodiči `postMessage({ type: 'dotidot-tour:event', tour, event, path, step, ... })` (`step` je index kroku, -1 před startem):
+- `start` (`auto`: true, když ji spustil autoplay), `end` (`auto`: dohrál ji autoplay až do konce),
+- jen s `autoplay` v tour.json: `autoplay_start`, `autoplay_turn` (zastavil se na „Your turn“), `takeover` (návštěvník převzal ovládání), `pause` (tlačítko Pause).
+
+Listener na výšku je nechává být (filtruje `type`). Pro přeposlání do GA4 přidat vedle něj:
+
+```js
+window.addEventListener('message', (e) => {
+  if (!e.data || e.data.type !== 'dotidot-tour:event') return;
+  (window.dataLayer = window.dataLayer || []).push({ event: 'tour_' + e.data.event, tour_id: e.data.tour, tour_path: e.data.path, tour_step: e.data.step, tour_auto: !!e.data.auto });
+});
+```
+
+Autoplay jde pro konkrétní vložení vypnout parametrem: `src="/tours/homepage-v2/?embed&noauto"`.
+
+## Měření (zatím jen události výše)
 
 Plán z homepage tour, udělá Jiří (GA4 a HubSpot jsou na webu, GA4 přes Google Tag Manager):
 - Události: `tour_view`, `tour_start`, `tour_step` (step_number, step_name), `tour_miss_click`, `tour_complete`, `tour_cta_click` (cta_location), `tour_replay`, všechny s `tour_path` a nově i `tour_id` (id z tour.json).
