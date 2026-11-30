@@ -1,5 +1,12 @@
 {
   "id": "homepage-v2",
   "title": "Dotidot Product Tour",
-  "cta": { "label": "Try for free", "href": "https://dotidot.io" }
+  "cta": {
+    "label": "Try for free",
+    "href": "https://dotidot.io"
+  },
+  "autoplay": {
+    "turn": 3,
+    "wait": 5
+  }
 }

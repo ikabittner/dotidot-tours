@@ -14,7 +14,7 @@ Tour `tours/homepage` je první klikací product tour Dotidotu a vzor pro dalš�
 - Zvýraznění je jen zelený rámeček (#32D583, barva „Try for free“) s jemným pulzem, kroky na čtení mají rámeček bez pulzu. Ne červené (evokovalo chybu). Appka se neztmavuje.
 - Nápověda akce („Click …“, značka zaoblený čtvereček) je v řádku hned vedle Back, tam kde u kroků na čtení je Next. U kroků s více kliky ukazují tečky, kolikátá akce to je.
 - Karta s textem je u zvýrazněného prvku, na mobilu se přesune pod okno.
-- Hoppy (maskot) sedí na levém dolním rohu okna appky, oči se mění po krocích a kouká na zvýrazněný prvek.
+- Hoppy (maskot) sedí na levém dolním rohu okna appky, oči se mění po krocích a kouká na zvýrazněný prvek. Na webu přesahuje přes okraj fialového bloku (od 30. 11. 2026, docs/embed.md).
 - Appka působí živě: prvky mají normální hover stavy z design systému, kliknout jde ale jen na zvýrazněný prvek. Klik jinam nic neudělá, zvýraznění se zhoupne a nápověda na kartě zatřese.
 - Závěrečná karta: větší Try for free v červené #FF264A (předpoklad: webová CTA barva, ověřit proti webu) a karty zbylých cest s ikonami (brand/icons). Tlačítko Replay není: klik mimo závěrečnou kartu do ztlumené appky spustí stejnou cestu znovu.
 - V okně appky jen skutečné UI. Seznamy v podmínkách a výběry proměnných jsou DS Dropdown, které tour otevírá ve scéně.
