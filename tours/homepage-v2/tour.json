@@ -5,6 +5,7 @@
     "label": "Try for free",
     "href": "https://dotidot.io"
   },
+  "start": "camp",
   "autoplay": {
     "turn": 3,
     "wait": 5

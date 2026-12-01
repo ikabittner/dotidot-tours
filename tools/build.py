@@ -71,6 +71,10 @@ def check(tour, meta, js):
     for name in ("PATHS", "ORDER", "ICONS", "SCENES"):
         if not re.search(rf"\bconst {name}\b", js):
             errs.append(f"tour.js: missing 'const {name}'")
+    order = re.search(r"\bconst ORDER\s*=\s*\[([^\]]*)\]", js)
+    keys = re.findall(r"'([^']+)'", order.group(1)) if order else []
+    if "start" in meta and meta["start"] not in keys:
+        errs.append(f"tour.json: start '{meta['start']}' is not a path in ORDER {keys}")
     if "—" in js or "—" in json.dumps(meta, ensure_ascii=False):
         errs.append("texts contain an em dash (—); rewrite the sentence")
     if re.search(r"\bGMC\b", js):

@@ -6,7 +6,7 @@ usage: python3 tools/test_tour.py <tour> [--out DIR] [--size WxH] [--paths a,b] 
   --paths  only some paths (keys from ORDER in tour.js)
   --shots  also keep every single screenshot in out/<tour>_<W>x<H>_<path>/
 
-Checks, per path: the intro card, every step (a click beside the highlighted control must not advance the tour,
+Checks that the start path (tour.json "start", else the first in ORDER) is the open tab on load, and per path: the intro card, every step (a click beside the highlighted control must not advance the tour,
 every click step has a hint), the end card, and that a click outside the end card restarts the path (the page runs
 with ?noauto). With "autoplay" in tour.json: no Start the tour card, it starts by itself, stops on step `turn` with "Your turn", and a click
 there takes over (contact sheet <tour>_<W>x<H>_autoplay.png). Then the embed page (dist/_embed.html) must resize the iframe to the tour, with Hoppy uncut and the grape block in line with the page. Exits with 1 on any failure or console error.
@@ -64,6 +64,9 @@ def run(tour, out, width, height, only, keep):
         pg.goto(f"{base}/{tour}/index.html?noauto", wait_until="load")     # autoplay has its own check below
         pg.wait_for_selector("#card.on", timeout=30000)
         order = pg.evaluate("window.dotidotTour.order")
+        start = pg.evaluate("window.dotidotTour.start")
+        if len(order) > 1 and pg.get_attribute(f"#paths button[data-path={start}]", "aria-current") != "true":
+            fails.append(f"the start path '{start}' is not the open tab on load")
         keys = only.split(",") if only else order
         for key in keys:
             if key not in order:
@@ -134,13 +137,15 @@ def run(tour, out, width, height, only, keep):
             if shots:
                 sheet(shots, out / f"{tag}_{key}.png", width)
 
-        # autoplay (tour.json "autoplay"): no Start the tour card, the first path starts by itself, stops on step `turn` with "Your turn",
+        # autoplay (tour.json "autoplay"): no Start the tour card, the start path starts by itself, stops on step `turn` with "Your turn",
         # and a click on the highlighted control takes over and does that step
         pg.goto(f"{base}/{tour}/index.html", wait_until="load")
         pg.wait_for_function("window.dotidotTour && window.dotidotTour.auto().mode !== 'loading'", timeout=30000)
         if pg.evaluate("window.dotidotTour.auto().enabled"):
             shots = []
             a = pg.evaluate("window.dotidotTour.auto()")
+            if a["path"] != pg.evaluate("window.dotidotTour.start"):
+                fails.append(f"autoplay: plays '{a['path']}', not the start path")
             if a["mode"] == "intro" and pg.query_selector("#card.on"):
                 fails.append("autoplay: the Start the tour card shows before it starts by itself")
 

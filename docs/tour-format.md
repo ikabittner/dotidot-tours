@@ -15,7 +15,8 @@ Každá tour je složka `tours/<id>/` se dvěma soubory. `tools/build.py <id>` j
 - `id` musí být stejné jako název složky (malá písmena, pomlčky). Posílá se i do zprávy o výšce pro web (docs/embed.md).
 - `title` je titulek stránky (záložka prohlížeče, název iframe).
 - `cta` je tlačítko na závěrečné kartě. Dokud není známá adresa registrace, `https://dotidot.io`.
-- `autoplay` (volitelné, zatím jen homepage-v2): `{ "turn": 3, "wait": 5 }`. První cesta v ORDER nemá úvodní kartu Start the tour: okno ukazuje jen appku a tour se sama spustí, jakmile je okno aspoň z poloviny vidět (po 0,8 s, jednou za načtení stránky). Klik do okna před spuštěním pustí tour ručně, klávesa nebo klik na stepper ukáže úvodní kartu. Ostatní cesty a cesta vybraná znovu úvodní kartu mají. Kurzor v rámu kliká za návštěvníka: karta se nechá přečíst (2,2 až 4,2 s podle délky textu, další akce téže karty 1,4 s), kurzor dojede na zvýrazněný prvek a klikne. Na kroku s indexem `turn` (počítáno od 0 v `steps`) se zastaví s nápovědou „Your turn: …“ a po `wait` s bez reakce hraje dál. Jakýkoli klik nebo klávesa v tour (ne najetí myší ani scroll) předá ovládání návštěvníkovi natrvalo („You're in control“); klik na zvýrazněný prvek ten krok rovnou provede. Tlačítko Play/Pause pod oknem autoplay ručně vypne a zapne (pak už bez „Your turn“). Mimo obrazovku nebo ve skryté záložce čeká. Vypnuté při `prefers-reduced-motion` a s `?noauto` v adrese (používá test). Během autoplay se nefokusuje, aby iframe nebral stránce klávesnici, a na telefonu karta pod oknem drží místo, aby stránka pod tour neposkakovala. `turn` dávat na krok s klikem.
+- `start` (volitelné, zatím jen homepage-v2): klíč cesty z `ORDER`, která je po načtení otevřená, např. `"camp"`. Záložky zůstávají v pořadí `ORDER`, takže výchozí může být i prostřední. Bez `start` je výchozí první cesta v `ORDER`. Build odmítne klíč, který v `ORDER` není.
+- `autoplay` (volitelné, zatím jen homepage-v2): `{ "turn": 3, "wait": 5 }`. Výchozí cesta (`start`, jinak první v ORDER) nemá úvodní kartu Start the tour: okno ukazuje jen appku a tour se sama spustí, jakmile je okno aspoň z poloviny vidět (po 0,8 s, jednou za načtení stránky). Klik do okna před spuštěním pustí tour ručně, klávesa nebo klik na stepper ukáže úvodní kartu. Ostatní cesty a cesta vybraná znovu úvodní kartu mají. Kurzor v rámu kliká za návštěvníka: karta se nechá přečíst (2,2 až 4,2 s podle délky textu, další akce téže karty 1,4 s), kurzor dojede na zvýrazněný prvek a klikne. Na kroku s indexem `turn` (počítáno od 0 v `steps`) se zastaví s nápovědou „Your turn: …“ a po `wait` s bez reakce hraje dál. Jakýkoli klik nebo klávesa v tour (ne najetí myší ani scroll) předá ovládání návštěvníkovi natrvalo („You're in control“); klik na zvýrazněný prvek ten krok rovnou provede. Tlačítko Play/Pause pod oknem autoplay ručně vypne a zapne (pak už bez „Your turn“). Mimo obrazovku nebo ve skryté záložce čeká. Vypnuté při `prefers-reduced-motion` a s `?noauto` v adrese (používá test). Během autoplay se nefokusuje, aby iframe nebral stránce klávesnici, a na telefonu karta pod oknem drží místo, aby stránka pod tour neposkakovala. `turn` dávat na krok s klikem.
 
 ## tour.js
 
@@ -49,7 +50,7 @@ const ORDER = ['feed', 'zombies', 'ai'];
 const ICONS = { feed: `<svg class="pic" ...>`, zombies: `...` };
 ```
 
-- `ORDER` je pořadí cest v záložkách. První cesta je výchozí. **Jedna cesta = žádné záložky** a závěrečná karta bez odkazů na další cesty.
+- `ORDER` je pořadí cest v záložkách. První cesta je výchozí, pokud tour.json neurčí jinou přes `start`. **Jedna cesta = žádné záložky** a závěrečná karta bez odkazů na další cesty.
 - `ICONS` jsou SVG ikony cest na závěrečné kartě (32 px, třída `pic`, zdroje v brand/icons). Může být `{}`.
 
 ### PATHS
