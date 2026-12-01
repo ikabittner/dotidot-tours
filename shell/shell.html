@@ -35,7 +35,8 @@
 @font-face { font-family: "Inter"; font-weight: 600; font-display: swap; src: url(__INTER_600__) format("woff2"); }
 html, body { height: 100%; }
 body { background: var(--page); color: var(--ink); font: 400 15px/1.5 var(--body); -webkit-font-smoothing: antialiased; }
-.page { position: relative; padding-block: 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.page { position: relative; padding-block: 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  container-type: inline-size; }   /* the narrow layout follows the grape block's width, see "narrow screens" below */
 .tour { max-width: 1320px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; padding: 28px 40px 30px; border-radius: 28px; color: var(--on-grape);
   background: radial-gradient(1200px 700px at 50% 42%, rgba(255, 255, 255, .07), transparent 70%), var(--grape); }
 .wrapw { width: 100%; max-width: 1240px; margin: 0 auto; box-sizing: border-box; }
@@ -155,8 +156,12 @@ button:focus-visible { outline: 3px solid var(--paper); outline-offset: 2px; }
 .prog .auto[hidden] { display: none; }
 .prog .auto svg { width: 11px; height: 11px; fill: currentColor; flex: none; }
 
-/* narrow screens: the card docks under the window */
-@media (max-width: 760px) {
+/* narrow screens: the card docks under the window. The query measures the content box of .page, not the viewport:
+   standalone that is the viewport minus the 16px margins (728 = 760 - 2 * 16, the same switch as before); embedded
+   it is the grape block, without the bleed. The bleed depends on this layout (Hoppy's size), so a query on the
+   iframe width, which includes the bleed, flipped the layout back and forth around the switch. */
+@media (max-width: 760px) { .page { padding-block: 24px; } }
+@container (max-width: 728px) {
   .card, .card.center { position: static; width: auto; margin-top: 14px; transform: none; opacity: 1; display: none; }
   .card.on { display: block; }
   /* while it plays by itself the docked card keeps its place between steps, so the page under the tour stays put */
@@ -166,7 +171,6 @@ button:focus-visible { outline: 3px solid var(--paper); outline-offset: 2px; }
   .card, .card.center { margin-top: 34px; }
   .card.center h2 { font-size: 24px; }
   .more { grid-template-columns: 1fr; }
-  .page { padding-block: 24px; }
   .tour { padding: 18px 16px 20px; border-radius: 20px; }
   .prog { padding-left: 30px; gap: 10px; }
   .prog .lbl { min-width: 0; font-size: 12px; }
@@ -289,7 +293,7 @@ button:focus-visible { outline: 3px solid var(--paper); outline-offset: 2px; }
     if (mode === 'step') place();
     else if (mode !== 'play') center();
   }
-  const narrow = () => window.matchMedia('(max-width: 760px)').matches;
+  const narrow = () => getComputedStyle(card).position === 'static';   // the @container rule docks the card
 
   // ---------- scenes ----------
   const doc = (sc) => frames[sc].contentDocument;
