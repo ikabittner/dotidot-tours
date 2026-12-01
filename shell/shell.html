@@ -236,7 +236,8 @@ button:focus-visible { outline: 3px solid var(--paper); outline-offset: 2px; }
   const $ = (id) => document.getElementById(id);
   const stagew = $('stagew'), win = $('win'), scaler = $('scaler'), veil = $('veil'), hot = $('hot'), card = $('card'), cardBody = $('cardBody'), arrow = $('arrow');
   const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let S = 1, cur = -1, busy = false, scene = null, mode = 'intro', pathKey = ORDER[0];
+  const START = TOUR.start && ORDER.includes(TOUR.start) ? TOUR.start : ORDER[0];   // tour.json "start": the path open on load (tabs keep ORDER)
+  let S = 1, cur = -1, busy = false, scene = null, mode = 'intro', pathKey = START;
   let P = PATHS[pathKey], GROUPS = P.groups, STEPS = P.steps;
 
   // ---------- scene frames, loaded when a path needs them ----------
@@ -446,7 +447,7 @@ button:focus-visible { outline: 3px solid var(--paper); outline-offset: 2px; }
   }
 
   // ---------- autoplay (tour.json "autoplay": { "turn": 3, "wait": 5 }) ----------
-  // Once the window is at least half in view, the first path starts by itself: a pointer clicks each step for the
+  // Once the window is at least half in view, the start path starts by itself: a pointer clicks each step for the
   // visitor. On step `turn` it stops with "Your turn" and plays on after `wait` s without a reaction. Any click or key
   // in the tour hands control to the visitor; the Play/Pause button under the window switches it by hand. It waits
   // while the tour is out of view. Off with ?noauto (tests) and for prefers-reduced-motion.
@@ -454,7 +455,7 @@ button:focus-visible { outline: 3px solid var(--paper); outline-offset: 2px; }
   const auto = { on: false, used: false, first: false, tok: 0, turnDone: false, pend: null };
   const acur = $('acur'), toastEl = $('toast'), bAuto = $('bAuto');
   let visible = false, inView = false, cx = null, cy = null;
-  let quiet = false;   // first path before autoplay starts: the app without the Start the tour card
+  let quiet = false;   // start path before autoplay starts: the app without the Start the tour card
   const ICO = {
     play: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.2v9.6L10.6 6z"/></svg>',
     pause: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1h3v10H2zM7 1h3v10H7z"/></svg>',
@@ -481,10 +482,10 @@ button:focus-visible { outline: 3px solid var(--paper); outline-offset: 2px; }
     arm();
     if (auto.on && auto.pend) { const f = auto.pend; auto.pend = null; f(); }
   }
-  // the first path starts by itself after 0.8 s fully settled in view, once per page, unless the visitor already acted
+  // the start path starts by itself after 0.8 s fully settled in view, once per page, unless the visitor already acted
   function arm() {
     clearTimeout(arm.t);
-    if (!AP || auto.used || mode !== 'intro' || !visible || pathKey !== ORDER[0]) return;
+    if (!AP || auto.used || mode !== 'intro' || !visible || pathKey !== START) return;
     arm.t = setTimeout(() => {
       if (auto.used || mode !== 'intro' || !visible) return;
       playAuto(true);
@@ -657,8 +658,8 @@ button:focus-visible { outline: 3px solid var(--paper); outline-offset: 2px; }
     mode = 'intro'; cur = -1; closeDD(); hide(); veil.classList.remove('again');
     const st0 = STEPS[0];
     showScene(st0.sc); split(st0.sc, st0.tc, st0.establish ? FULL : camOf(st0));
-    // autoplay will start the first path by itself: no Start the tour card, just the app until it does
-    quiet = !!AP && !auto.used && pathKey === ORDER[0];
+    // autoplay will play the start path by itself: no Start the tour card, just the app until it does
+    quiet = !!AP && !auto.used && pathKey === START;
     syncAutoBtn();
     cardBody.innerHTML = `<h2>${P.intro.title}</h2><p>${P.intro.body}</p>` +
       `<div class="row"><button class="btn main" type="button" id="bStart">Start the tour</button></div>`;
@@ -722,10 +723,10 @@ button:focus-visible { outline: 3px solid var(--paper); outline-offset: 2px; }
   // ---------- boot ----------
   window.addEventListener('resize', layout);
   layout();
-  selectPath(ORDER[0]);
+  selectPath(START);
   document.fonts && document.fonts.ready.then(layout);
-  window.dotidotTour = { id: TOUR.id, order: ORDER.slice(), select: selectPath,   // used by tools/test_tour.py
-    auto: () => ({ enabled: !!AP, on: auto.on, used: auto.used, quiet, turn: AP ? AP.turn : null, step: cur, mode, busy }) };
+  window.dotidotTour = { id: TOUR.id, order: ORDER.slice(), start: START, select: selectPath,   // used by tools/test_tour.py
+    auto: () => ({ enabled: !!AP, path: pathKey, on: auto.on, used: auto.used, quiet, turn: AP ? AP.turn : null, step: cur, mode, busy }) };
 
   // ---------- embedding: the page tells the parent its height (see docs/embed.md) ----------
   if (new URLSearchParams(location.search).has('embed')) document.documentElement.classList.add('embed');
